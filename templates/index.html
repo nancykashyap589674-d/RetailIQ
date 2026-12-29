@@ -10,6 +10,8 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -52,46 +54,41 @@
 
             <div class="sidebar-label">BUSINESS INTELLIGENCE</div>
 
-            <a href="{{ url_for('analytics.analytics_dashboard') }}"
-               class="nav-link">
+            <a href="{{ url_for('analytics.analytics_dashboard') }}" class="nav-link">
                 <span>▥</span> Analytics
             </a>
 
-            <a href="{{ url_for('forecasting.forecasting_dashboard') }}"
-               class="nav-link">
+            <a href="{{ url_for('forecasting.forecasting_dashboard') }}" class="nav-link">
                 <span>✧</span> AI Predictions
             </a>
 
-            <a href="{{ url_for('customer_segmentation.customer_segmentation_dashboard') }}"
-               class="nav-link">
+            <a href="{{ url_for('customer_segmentation.customer_segmentation_dashboard') }}" class="nav-link">
                 <span>♙</span> Customer Segmentation
             </a>
 
-            <a href="{{ url_for('inventory_intelligence.inventory_intelligence_dashboard') }}"
-               class="nav-link">
+            <a href="{{ url_for('inventory_intelligence.inventory_intelligence_dashboard') }}" class="nav-link">
                 <span>🧠</span> Inventory Intelligence
             </a>
 
-            <a href="{{ url_for('reports.reports_dashboard') }}"
-               class="nav-link">
+            <a href="{{ url_for('reports.reports_dashboard') }}" class="nav-link">
                 <span>▧</span> Reports
             </a>
 
         </nav>
 
         <div class="sidebar-bottom">
-    <div class="admin-avatar">A</div>
+            <div class="admin-avatar">A</div>
 
-    <div>
-        <strong>Administrator</strong>
-        <small>RetailIQ Account</small>
+            <div>
+                <strong>Administrator</strong>
+                <small>RetailIQ Account</small>
 
-        <a href="{{ url_for('auth.logout') }}"
-           style="display: block; margin-top: 8px; color: #ff7777; text-decoration: none; font-size: 13px;">
-            Logout
-        </a>
-    </div>
-</div>
+                <a href="{{ url_for('auth.logout') }}"
+                   style="display:block;margin-top:8px;color:#ff7777;text-decoration:none;font-size:13px;">
+                    Logout
+                </a>
+            </div>
+        </div>
 
     </aside>
 
@@ -123,11 +120,14 @@
                     and make smarter retail decisions.
                 </p>
             </div>
+
             <div class="welcome-decoration">
                 <span>✧</span>
             </div>
         </section>
 
+
+        <!-- BUSINESS PERFORMANCE -->
 
         <section class="section-container">
 
@@ -145,40 +145,61 @@
                         <span>Total Revenue</span>
                         <span class="kpi-icon revenue-icon">₹</span>
                     </div>
-                    <h3 id="total-revenue">—</h3>
-                    <p>Revenue generated</p>
+
+                    <h3 id="total-revenue">
+                        ₹{{ "{:,.2f}".format(total_revenue) }}
+                    </h3>
+
+                    <p>Completed order revenue</p>
                 </article>
+
 
                 <article class="kpi-card">
                     <div class="kpi-top">
                         <span>Total Orders</span>
                         <span class="kpi-icon orders-icon">▣</span>
                     </div>
-                    <h3 id="total-orders">—</h3>
-                    <p>Orders processed</p>
+
+                    <h3 id="total-orders">
+                        {{ total_orders }}
+                    </h3>
+
+                    <p>Completed orders</p>
                 </article>
+
 
                 <article class="kpi-card">
                     <div class="kpi-top">
                         <span>Total Products</span>
                         <span class="kpi-icon products-icon">▤</span>
                     </div>
-                    <h3 id="total-products">—</h3>
+
+                    <h3 id="total-products">
+                        {{ total_products }}
+                    </h3>
+
                     <p>Products registered</p>
                 </article>
+
 
                 <article class="kpi-card">
                     <div class="kpi-top">
                         <span>Total Customers</span>
                         <span class="kpi-icon customers-icon">♙</span>
                     </div>
-                    <h3 id="total-customers">—</h3>
+
+                    <h3 id="total-customers">
+                        {{ total_customers }}
+                    </h3>
+
                     <p>Customers registered</p>
                 </article>
 
             </div>
         </section>
 
+
+        <!-- SALES ANALYTICS -->
 
         <section class="section-container">
 
@@ -192,32 +213,79 @@
             <div class="analytics-grid">
 
                 <article class="content-card sales-card">
+
                     <div class="card-heading">
                         <div>
                             <h3>Sales Performance</h3>
-                            <p>Revenue trends over time</p>
+                            <p>Monthly revenue trends</p>
                         </div>
                     </div>
-                    <div id="sales-chart" class="chart-container">
-                        <p>Sales chart will appear here.</p>
+
+                    <div class="chart-container">
+
+                        {% if monthly_sales %}
+
+                        <canvas id="salesChart"></canvas>
+
+                        {% else %}
+
+                        <p>No completed sales available for the chart.</p>
+
+                        {% endif %}
+
                     </div>
+
                 </article>
 
+
                 <article class="content-card">
+
                     <div class="card-heading">
                         <div>
                             <h3>Top Selling Products</h3>
                             <p>Products with the highest sales</p>
                         </div>
                     </div>
+
                     <div id="top-products">
-                        <p>Product performance will appear here.</p>
+
+                        {% if top_products %}
+
+                            {% for product in top_products %}
+
+                                <div style="padding:12px 0;border-bottom:1px solid #eeeeee;">
+
+                                    <strong>
+                                        {{ product.product_name }}
+                                    </strong>
+
+                                    <p>
+                                        Units sold: {{ product.units_sold }}
+                                    </p>
+
+                                    <p>
+                                        Revenue: ₹{{ "{:,.2f}".format(product.revenue) }}
+                                    </p>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p>No product sales available yet.</p>
+
+                        {% endif %}
+
                     </div>
+
                 </article>
 
             </div>
         </section>
 
+
+        <!-- INVENTORY INTELLIGENCE -->
 
         <section class="section-container">
 
@@ -231,22 +299,87 @@
             <div class="inventory-grid">
 
                 <article class="content-card">
+
                     <h3>Inventory Overview</h3>
+
                     <div id="inventory-overview">
-                        <p>Inventory information will appear here.</p>
+
+                        <div style="padding:12px 0;">
+                            <strong>Total Products</strong>
+                            <p>{{ total_products }}</p>
+                        </div>
+
+                        <div style="padding:12px 0;">
+                            <strong>Total Units in Stock</strong>
+                            <p>{{ total_units }}</p>
+                        </div>
+
+                        <div style="padding:12px 0;">
+                            <strong>Total Inventory Value</strong>
+                            <p>₹{{ "{:,.2f}".format(inventory_value) }}</p>
+                        </div>
+
+                        <div style="padding:12px 0;">
+                            <strong>Low Stock Products</strong>
+                            <p>{{ low_stock_products|length }}</p>
+                        </div>
+
+                        <div style="padding:12px 0;">
+                            <strong>Out of Stock Products</strong>
+                            <p>{{ out_of_stock_products|length }}</p>
+                        </div>
+
                     </div>
+
                 </article>
 
+
                 <article class="content-card alert-card">
+
                     <h3>Low Stock Alerts</h3>
+
                     <div id="low-stock-alerts">
-                        <p>Stock alerts will appear here.</p>
+
+                        {% if low_stock_products or out_of_stock_products %}
+
+                            {% for product in out_of_stock_products %}
+
+                                <div style="padding:12px 0;border-bottom:1px solid #eeeeee;">
+                                    <strong>{{ product.name }}</strong>
+                                    <p style="color:#dc3545;">
+                                        Out of stock
+                                    </p>
+                                </div>
+
+                            {% endfor %}
+
+
+                            {% for product in low_stock_products %}
+
+                                <div style="padding:12px 0;border-bottom:1px solid #eeeeee;">
+                                    <strong>{{ product.name }}</strong>
+                                    <p style="color:#d97706;">
+                                        Only {{ product.stock }} units remaining
+                                    </p>
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p>No low-stock alerts. Inventory is healthy.</p>
+
+                        {% endif %}
+
                     </div>
+
                 </article>
 
             </div>
         </section>
 
+
+        <!-- AI FEATURES -->
 
         <section class="ai-section">
 
@@ -254,7 +387,9 @@
 
             <div class="ai-content">
                 <p class="ai-label">ARTIFICIAL INTELLIGENCE</p>
+
                 <h2>AI-Powered Retail Intelligence</h2>
+
                 <p>
                     Discover sales forecasting, customer segmentation
                     and intelligent inventory recommendations.
@@ -262,18 +397,22 @@
             </div>
 
             <div class="ai-features">
+
                 <div>
                     <strong>01</strong>
                     <span>Sales Forecasting</span>
                 </div>
+
                 <div>
                     <strong>02</strong>
                     <span>Customer Segmentation</span>
                 </div>
+
                 <div>
                     <strong>03</strong>
                     <span>Demand Intelligence</span>
                 </div>
+
             </div>
 
         </section>
@@ -287,6 +426,76 @@
     </main>
 
 </div>
+
+
+<!-- SALES CHART -->
+
+{% if monthly_sales %}
+
+<script>
+
+    const salesLabels = {{ monthly_sales | map(attribute='month') | list | tojson }};
+    const salesValues = {{ monthly_sales | map(attribute='revenue') | list | tojson }};
+
+    const chartCanvas = document.getElementById("salesChart");
+
+    if (chartCanvas) {
+
+        new Chart(chartCanvas, {
+
+            type: "line",
+
+            data: {
+
+                labels: salesLabels,
+
+                datasets: [{
+
+                    label: "Monthly Revenue (₹)",
+
+                    data: salesValues,
+
+                    borderWidth: 3,
+
+                    tension: 0.35,
+
+                    fill: true
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        display: true
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+                        beginAtZero: true
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+</script>
+
+{% endif %}
 
 </body>
 </html>

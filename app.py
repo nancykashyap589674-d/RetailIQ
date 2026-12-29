@@ -57,7 +57,129 @@ app.register_blueprint(reports_bp)
 @app.route("/")
 @login_required
 def home():
-    return render_template("index.html")
+
+    # Fetch completed orders only
+    sales = list(
+        db.sales.find(
+            {"status": "Completed"}
+        ).sort("created_at", 1)
+    )
+
+    # Sales KPIs
+    total_orders = len(sales)
+
+    total_revenue = round(
+        sum(float(order.get("total_amount", 0)) for order in sales),
+        2
+    )
+
+    total_customers = db.customers.count_documents({})
+
+    # Product and inventory information
+    products = list(db.products.find().sort("name", 1))
+
+    total_products = len(products)
+
+    total_units = sum(
+        int(product.get("stock", 0)) for product in products
+    )
+
+    inventory_value = round(
+        sum(
+            float(product.get("stock", 0)) *
+            float(product.get("price", 0))
+            for product in products
+        ),
+        2
+    )
+
+    low_stock_products = [
+        {
+            "name": product.get("name", "Unknown"),
+            "stock": product.get("stock", 0)
+        }
+        for product in products
+        if 0 < product.get("stock", 0) <= 5
+    ]
+
+    out_of_stock_products = [
+        {
+            "name": product.get("name", "Unknown"),
+            "stock": 0
+        }
+        for product in products
+        if product.get("stock", 0) == 0
+    ]
+
+    # Monthly revenue
+    monthly_revenue = {}
+
+    for order in sales:
+        created_at = order.get("created_at")
+
+        if created_at:
+            month = created_at.strftime("%Y-%m")
+
+            monthly_revenue[month] = (
+                monthly_revenue.get(month, 0)
+                + float(order.get("total_amount", 0))
+            )
+
+    monthly_sales = [
+        {
+            "month": month,
+            "revenue": round(revenue, 2)
+        }
+        for month, revenue in sorted(monthly_revenue.items())
+    ]
+
+    # Top-selling products
+    product_totals = {}
+
+    for order in sales:
+        for item in order.get("items", []):
+
+            product_name = item.get(
+                "product_name", "Unknown"
+            )
+
+            if product_name not in product_totals:
+                product_totals[product_name] = {
+                    "product_name": product_name,
+                    "units_sold": 0,
+                    "revenue": 0
+                }
+
+            product_totals[product_name]["units_sold"] += int(
+                item.get("quantity", 0)
+            )
+
+            product_totals[product_name]["revenue"] += float(
+                item.get("subtotal", 0)
+            )
+
+    top_products = sorted(
+        product_totals.values(),
+        key=lambda item: item["revenue"],
+        reverse=True
+    )[:5]
+
+    for product in top_products:
+        product["revenue"] = round(product["revenue"], 2)
+
+    return render_template(
+        "index.html",
+        total_revenue=total_revenue,
+        total_orders=total_orders,
+        total_products=total_products,
+        total_customers=total_customers,
+        total_units=total_units,
+        inventory_value=inventory_value,
+        monthly_sales=monthly_sales,
+        top_products=top_products,
+        low_stock_products=low_stock_products,
+        out_of_stock_products=out_of_stock_products
+    )
 
 
 if __name__ == "__main__":
