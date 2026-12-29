@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | RetailIQ</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <section class="auth-brand-panel">
+
+            <div class="brand">
+                <div class="brand-icon">R</div>
+                <h1>Retail<span>IQ</span></h1>
+            </div>
+
+            <div class="brand-message">
+
+                <p class="eyebrow">SMARTER RETAIL STARTS HERE</p>
+
+                <h2>Build your business<br>with intelligence.</h2>
+
+                <p>
+                    Join RetailIQ to manage your retail operations,
+                    analyze performance and make data-driven decisions.
+                </p>
+
+            </div>
+
+            <div class="brand-footer">
+                AI-Powered Retail Intelligence Platform
+            </div>
+
+        </section>
+
+        <section class="auth-form-panel">
+
+            <div class="auth-form-wrapper">
+
+                <div class="mobile-brand">
+                    <div class="brand-icon">R</div>
+                    <h1>Retail<span>IQ</span></h1>
+                </div>
+
+                <p class="form-eyebrow">GET STARTED</p>
+
+                <h2>Create your account</h2>
+
+                <p class="form-description">
+                    Register to access your RetailIQ dashboard.
+                </p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST"
+                      action="{{ url_for('auth.register') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="form-group">
+
+                        <label for="name">Full Name</label>
+
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            maxlength="100"
+                            required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="email">Email Address</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email address"
+                            autocomplete="email"
+                            maxlength="254"
+                            required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="password">Password</label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password (minimum 8 characters)"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required>
+
+                    </div>
+
+                    <button type="submit" class="submit-button">
+                        Create Account
+                    </button>
+
+                </form>
+
+                <div class="auth-switch">
+
+                    Already have an account?
+
+                    <a href="{{ url_for('auth.login') }}">
+                        Sign in
+                    </a>
+
+                </div>
+
+                <p class="security-note">
+                    Your account information is protected.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Segmentation | RetailIQ</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #20243a;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #747b91;
+        }
+
+        .back-button {
+            text-decoration: none;
+            background: #635bdb;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+        }
+
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+        }
+
+        .card p {
+            color: #747b91;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            font-size: 27px;
+            color: #635bdb;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background: #fff4df;
+            color: #805b13;
+            line-height: 1.6;
+        }
+
+        .status.ready {
+            background: #e7f8ee;
+            color: #176b3b;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f7f8fc;
+            color: #626a80;
+        }
+
+        .score {
+            background: #eeecff;
+            color: #5147b9;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            color: #858ba0;
+            padding: 25px;
+        }
+
+        .segment-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .segment-card {
+            padding: 18px;
+            border: 1px solid #e9ebf3;
+            border-radius: 10px;
+        }
+
+        .segment-card h3 {
+            margin-bottom: 12px;
+            color: #5147b9;
+            font-size: 17px;
+        }
+
+        .segment-card p {
+            margin: 8px 0;
+            color: #646b80;
+            font-size: 14px;
+        }
+
+        .note {
+            color: #777e91;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        @media(max-width: 750px) {
+            body {
+                padding: 15px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .segment-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Customer Segmentation</h1>
+            <p>RFM Analysis and K-Means Machine Learning</p>
+        </div>
+
+        <a href="{{ url_for('home') }}" class="back-button">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Customer Overview -->
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Total Customers Analysed</p>
+            <h2>{{ rfm_result.get('total_customers', 0) }}</h2>
+        </div>
+
+        <div class="card">
+            <p>Minimum Customers Required</p>
+            <h2>8</h2>
+        </div>
+
+        <div class="card">
+            <p>K-Means Model Status</p>
+
+            <h2 style="font-size: 20px;">
+                {% if segmentation_result.get('model_trained') %}
+                    Trained
+                {% else %}
+                    Pending
+                {% endif %}
+            </h2>
+        </div>
+
+    </div>
+
+
+    <!-- RFM Analysis -->
+
+    <div class="section">
+
+        <h2>RFM Analysis Status</h2>
+
+        {% if rfm_result.get('success') %}
+
+            <div class="status ready">
+                {{ rfm_result.get('message') }}
+            </div>
+
+        {% else %}
+
+            <div class="status">
+                {{ rfm_result.get('message') }}
+            </div>
+
+        {% endif %}
+
+        <h2>Customer RFM Analysis</h2>
+
+        {% if rfm_result.get('customers') %}
+
+            <div class="table-wrapper">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Customer Name</th>
+                            <th>Recency</th>
+                            <th>Frequency</th>
+                            <th>Monetary</th>
+                            <th>R Score</th>
+                            <th>F Score</th>
+                            <th>M Score</th>
+                            <th>RFM Score</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for customer in rfm_result.get('customers', []) %}
+
+                            <tr>
+                                <td>{{ customer.customer_name }}</td>
+
+                                <td>{{ customer.recency }} days</td>
+
+                                <td>{{ customer.frequency }}</td>
+
+                                <td>
+                                    ₹{{ "{:,.2f}".format(customer.monetary) }}
+                                </td>
+
+                                <td>{{ customer.R_score }}</td>
+                                <td>{{ customer.F_score }}</td>
+                                <td>{{ customer.M_score }}</td>
+
+                                <td>
+                                    <span class="score">
+                                        {{ customer.RFM_score }}
+                                    </span>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="empty">
+                No customer RFM records available.
+            </div>
+
+        {% endif %}
+
+        <p class="note">
+            Recency measures how recently a customer purchased.
+            Frequency measures the number of orders.
+            Monetary measures total customer spending.
+            Higher RFM scores generally indicate stronger customer value.
+        </p>
+
+    </div>
+
+
+    <!-- K-Means Segmentation -->
+
+    <div class="section">
+
+        <h2>K-Means Customer Segmentation</h2>
+
+        {% if segmentation_result.get('status') == 'model_ready' %}
+
+            <div class="status ready">
+                {{ segmentation_result.get('message') }}
+                <br>
+                Number of clusters:
+                {{ segmentation_result.get('number_of_clusters') }}
+            </div>
+
+            {% if segmentation_result.get('segments') %}
+
+                <div class="segment-grid">
+
+                    {% for segment in segmentation_result.get('segments', []) %}
+
+                        <div class="segment-card">
+
+                            <h3>{{ segment.segment }}</h3>
+
+                            <p>
+                                Customers:
+                                {{ segment.customer_count }}
+                            </p>
+
+                            <p>
+                                Average Recency:
+                                {{ segment.average_recency }} days
+                            </p>
+
+                            <p>
+                                Average Frequency:
+                                {{ segment.average_frequency }}
+                            </p>
+
+                            <p>
+                                Average Spending:
+                                ₹{{ "{:,.2f}".format(segment.average_monetary) }}
+                            </p>
+
+                            <p>
+                                Total Revenue:
+                                ₹{{ "{:,.2f}".format(segment.total_revenue) }}
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="status">
+                <strong>
+                    {{ segmentation_result.get('status', 'Pending')|replace('_', ' ')|title }}
+                </strong>
+
+                <p>
+                    {{ segmentation_result.get('message', 'Segmentation is not available yet.') }}
+                </p>
+
+                <p>
+                    Customers available:
+                    {{ segmentation_result.get('total_customers', 0) }}
+                </p>
+
+                <p>
+                    Minimum customers required:
+                    {{ segmentation_result.get('minimum_customers', 8) }}
+                </p>
+            </div>
+
+            <div class="empty">
+                K-Means segmentation results will appear here
+                when sufficient customer data is available.
+            </div>
+
+        {% endif %}
+
+        <p class="note">
+            K-Means groups customers according to similarities in
+            their purchasing behaviour. Segment labels are business
+            interpretations of the resulting clusters.
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

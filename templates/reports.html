@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RetailIQ | Business Reports</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .reports-container {
+            padding: 25px;
+        }
+
+        .report-header {
+            margin-bottom: 25px;
+        }
+
+        .report-header h1 {
+            margin-bottom: 8px;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .report-card {
+            background: var(--card-bg, #ffffff);
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .report-card h3 {
+            font-size: 14px;
+            margin-bottom: 12px;
+            color: var(--text-muted, #777);
+        }
+
+        .report-card h2 {
+            font-size: 25px;
+            overflow-wrap: anywhere;
+        }
+
+        .report-section {
+            background: var(--card-bg, #ffffff);
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+
+        .report-section h2 {
+            margin-bottom: 18px;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #dddddd;
+        }
+
+        .report-table th {
+            font-weight: 600;
+        }
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        .insight-item {
+            padding: 18px;
+            border-radius: 10px;
+            background: rgba(120, 100, 220, 0.08);
+        }
+
+        .insight-item p {
+            margin-bottom: 8px;
+            color: var(--text-muted, #777);
+        }
+
+        .empty-message {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .report-note {
+            font-size: 13px;
+            margin-top: 18px;
+            color: var(--text-muted, #777);
+        }
+
+        @media(max-width: 600px) {
+            .reports-container {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="reports-container">
+
+    <div class="report-header">
+        <h1>Business Reports</h1>
+        <p>RetailIQ business performance and sales summary.</p>
+    </div>
+
+    <!-- Sales Summary -->
+
+    <div class="report-grid">
+
+        <div class="report-card">
+            <h3>Total Orders</h3>
+            <h2>{{ summary.total_orders }}</h2>
+        </div>
+
+        <div class="report-card">
+            <h3>Total Revenue</h3>
+            <h2>₹{{ "%.2f"|format(summary.total_revenue) }}</h2>
+        </div>
+
+        <div class="report-card">
+            <h3>Units Sold</h3>
+            <h2>{{ summary.total_units_sold }}</h2>
+        </div>
+
+        <div class="report-card">
+            <h3>Total Customers</h3>
+            <h2>{{ summary.total_customers }}</h2>
+        </div>
+
+        <div class="report-card">
+            <h3>Average Order Value</h3>
+            <h2>₹{{ "%.2f"|format(summary.average_order_value) }}</h2>
+        </div>
+
+    </div>
+
+    <!-- Business Insights -->
+
+    <div class="report-section">
+
+        <h2>Business Insights</h2>
+
+        <div class="insight-grid">
+
+            <div class="insight-item">
+                <p>Best Customer</p>
+                <h3>{{ business_insights.best_customer }}</h3>
+            </div>
+
+            <div class="insight-item">
+                <p>Best Selling Product</p>
+                <h3>{{ business_insights.best_product }}</h3>
+            </div>
+
+            <div class="insight-item">
+                <p>Repeat Customers</p>
+                <h3>{{ business_insights.repeat_customers }}</h3>
+            </div>
+
+            <div class="insight-item">
+                <p>Different Products Sold</p>
+                <h3>{{ business_insights.total_products_sold }}</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Customer Performance -->
+
+    <div class="report-section">
+
+        <h2>Top Customer Performance</h2>
+
+        {% if customer_insights %}
+
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Orders</th>
+                    <th>Total Spent</th>
+                    <th>Units Purchased</th>
+                    <th>Average Order Value</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for customer in customer_insights %}
+                <tr>
+                    <td>{{ customer.customer_name }}</td>
+                    <td>{{ customer.total_orders }}</td>
+                    <td>₹{{ "%.2f"|format(customer.total_spent) }}</td>
+                    <td>{{ customer.units_purchased }}</td>
+                    <td>₹{{ "%.2f"|format(customer.average_order_value) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+        <p class="empty-message">No customer data available.</p>
+        {% endif %}
+
+    </div>
+
+    <!-- Product Performance -->
+
+    <div class="report-section">
+
+        <h2>Product Performance</h2>
+
+        {% if product_performance %}
+
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Units Sold</th>
+                    <th>Total Revenue</th>
+                    <th>Average Price</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for product in product_performance %}
+                <tr>
+                    <td>{{ product.product_name }}</td>
+                    <td>{{ product.units_sold }}</td>
+                    <td>₹{{ "%.2f"|format(product.total_revenue) }}</td>
+                    <td>₹{{ "%.2f"|format(product.average_price) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+        <p class="empty-message">No product sales data available.</p>
+        {% endif %}
+
+    </div>
+
+    <p class="report-note">
+        Reports are generated from the existing RetailIQ sales database.
+        Values reflect the available recorded sales data.
+    </p>
+
+</div>
+
+</body>
+</html>

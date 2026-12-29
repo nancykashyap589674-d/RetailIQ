@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Order | RetailIQ</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #263247;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #718096;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce1eb;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #635bdb;
+        }
+
+        .product-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fc;
+            border-radius: 8px;
+        }
+
+        .remove-btn {
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #ffe8e8;
+            color: #c0392b;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .add-btn {
+            background: #e9e8ff;
+            color: #5048c7;
+            padding: 11px 15px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .submit-btn {
+            background: #635bdb;
+            color: white;
+            padding: 14px 22px;
+            border: none;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #5048c7;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #635bdb;
+            text-decoration: none;
+        }
+
+        .message {
+            padding: 13px;
+            margin-bottom: 18px;
+            border-radius: 7px;
+            background: #ffe8e8;
+            color: #c0392b;
+        }
+
+        .empty-products {
+            color: #718096;
+            padding: 15px;
+            background: #f8f9fc;
+            border-radius: 7px;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 18px;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .product-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Create New Order</h1>
+        <p class="subtitle">Enter customer details and select products.</p>
+    </div>
+
+    <div class="form-card">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if products %}
+
+        <form method="POST" id="orderForm">
+
+            <!-- CSRF Security Token -->
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="field">
+                <label for="customer_name">Customer Name *</label>
+                <input
+                    type="text"
+                    id="customer_name"
+                    name="customer_name"
+                    placeholder="Enter customer name"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="customer_email">Customer Email</label>
+                <input
+                    type="email"
+                    id="customer_email"
+                    name="customer_email"
+                    placeholder="Enter customer email (optional)"
+                >
+            </div>
+
+            <h3 style="margin-bottom: 15px;">Order Products</h3>
+
+            <div id="productContainer">
+
+                <div class="product-row">
+
+                    <div class="field" style="margin-bottom: 0;">
+                        <label>Select Product *</label>
+                        <select name="product_id" required>
+                            <option value="">Choose a product</option>
+
+                            {% for product in products %}
+                            <option
+                                value="{{ product._id }}"
+                                data-price="{{ product.price }}"
+                                data-stock="{{ product.stock }}"
+                            >
+                                {{ product.name }} -
+                                ₹{{ "%.2f"|format(product.price) }}
+                                (Stock: {{ product.stock }})
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="field" style="margin-bottom: 0;">
+                        <label>Quantity *</label>
+                        <input
+                            type="number"
+                            name="quantity"
+                            min="1"
+                            value="1"
+                            required
+                        >
+                    </div>
+
+                    <button
+                        type="button"
+                        class="remove-btn"
+                        onclick="removeProduct(this)"
+                    >
+                        Remove
+                    </button>
+
+                </div>
+
+            </div>
+
+            <button
+                type="button"
+                class="add-btn"
+                id="addProductBtn"
+            >
+                + Add Another Product
+            </button>
+
+            <div style="margin-bottom: 20px; color: #718096;">
+                The final order amount will be calculated automatically by the server.
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Create Order
+            </button>
+
+        </form>
+
+        {% else %}
+
+        <div class="empty-products">
+            <h3>No products available</h3>
+            <p>Add products with available stock before creating an order.</p>
+        </div>
+
+        {% endif %}
+
+        <a href="{{ url_for('sales.sales_list') }}" class="back-link">
+            ← Back to Sales
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+    const productContainer = document.getElementById("productContainer");
+    const addProductBtn = document.getElementById("addProductBtn");
+
+    if (addProductBtn) {
+        addProductBtn.addEventListener("click", function () {
+
+            const firstRow = productContainer.querySelector(".product-row");
+            const newRow = firstRow.cloneNode(true);
+
+            newRow.querySelector("select").selectedIndex = 0;
+            newRow.querySelector("input").value = 1;
+
+            productContainer.appendChild(newRow);
+        });
+    }
+
+    function removeProduct(button) {
+        const rows = productContainer.querySelectorAll(".product-row");
+
+        if (rows.length > 1) {
+            button.closest(".product-row").remove();
+        } else {
+            alert("At least one product is required.");
+        }
+    }
+
+    document.getElementById("orderForm")?.addEventListener("submit", function(event) {
+        const rows = productContainer.querySelectorAll(".product-row");
+
+        for (const row of rows) {
+            const select = row.querySelector("select");
+            const quantity = row.querySelector("input");
+
+            if (!select.value || Number(quantity.value) < 1) {
+                event.preventDefault();
+                alert("Please select a product and enter a valid quantity.");
+                return;
+            }
+
+            const selectedOption = select.options[select.selectedIndex];
+            const availableStock = Number(selectedOption.dataset.stock);
+
+            if (Number(quantity.value) > availableStock) {
+                event.preventDefault();
+                alert("Requested quantity exceeds available stock for " + selectedOption.text);
+                return;
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | RetailIQ</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <section class="auth-brand-panel">
+            <div class="brand">
+                <div class="brand-icon">R</div>
+                <h1>Retail<span>IQ</span></h1>
+            </div>
+
+            <div class="brand-message">
+                <p class="eyebrow">INTELLIGENCE FOR MODERN RETAIL</p>
+                <h2>Make smarter decisions.<br>Grow your business.</h2>
+                <p>
+                    Manage products, understand customers,
+                    track inventory and discover business
+                    insights with AI-powered retail intelligence.
+                </p>
+            </div>
+
+            <div class="brand-footer">
+                AI-Powered Retail Intelligence Platform
+            </div>
+        </section>
+
+        <section class="auth-form-panel">
+
+            <div class="auth-form-wrapper">
+
+                <div class="mobile-brand">
+                    <div class="brand-icon">R</div>
+                    <h1>Retail<span>IQ</span></h1>
+                </div>
+
+                <p class="form-eyebrow">WELCOME BACK</p>
+                <h2>Sign in to your account</h2>
+
+                <p class="form-description">
+                    Enter your credentials to access your dashboard.
+                </p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('auth.login') }}">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email address"
+                            autocomplete="email"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required>
+                    </div>
+
+                    <button type="submit" class="submit-button">
+                        Sign In
+                    </button>
+
+                </form>
+
+                <div class="auth-switch">
+                    Don't have an account?
+                    <a href="{{ url_for('auth.register') }}">
+                        Create an account
+                    </a>
+                </div>
+
+                <p class="security-note">
+                    Your account credentials are protected.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

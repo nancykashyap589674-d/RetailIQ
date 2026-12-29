@@ -1,0 +1,355 @@
+/* =====================================
+   RETAILIQ - AUTHENTICATION DESIGN
+===================================== */
+
+:root {
+    --primary: #6256e8;
+    --primary-dark: #4940c5;
+    --background: #f5f6fb;
+    --text: #20243a;
+    --muted: #777d92;
+    --border: #e5e7ef;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+/* MAIN CONTAINER */
+
+.auth-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+}
+
+/* BRAND PANEL */
+
+.auth-brand-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 55px 65px;
+    overflow: hidden;
+    color: white;
+    background: linear-gradient(
+        145deg,
+        #29234f,
+        #5146c9,
+        #8174f2
+    );
+}
+
+.auth-brand-panel::before {
+    content: "";
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+    right: -160px;
+    bottom: -120px;
+}
+
+.auth-brand-panel::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+    right: -80px;
+    bottom: -40px;
+}
+
+/* BRAND LOGO */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+}
+
+.brand-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 13px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.25);
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.brand h1,
+.mobile-brand h1 {
+    font-size: 26px;
+    letter-spacing: -1px;
+}
+
+.brand h1 span,
+.mobile-brand h1 span {
+    color: #c7c0ff;
+}
+
+/* BRAND MESSAGE */
+
+.brand-message {
+    max-width: 480px;
+    position: relative;
+    z-index: 1;
+}
+
+.eyebrow {
+    color: #c8c0ff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 22px;
+}
+
+.brand-message h2 {
+    font-size: clamp(30px, 3.5vw, 45px);
+    line-height: 1.2;
+    margin-bottom: 22px;
+    letter-spacing: -1px;
+}
+
+.brand-message > p:last-child {
+    max-width: 430px;
+    color: #e1dfff;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.brand-footer {
+    position: relative;
+    z-index: 1;
+    color: #d4d0ff;
+    font-size: 11px;
+}
+
+/* FORM PANEL */
+
+.auth-form-panel {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 45px;
+    background: #ffffff;
+}
+
+.auth-form-wrapper {
+    width: 100%;
+    max-width: 420px;
+}
+
+.mobile-brand {
+    display: none;
+}
+
+.form-eyebrow {
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    margin-bottom: 12px;
+}
+
+.auth-form-wrapper > h2 {
+    font-size: 29px;
+    font-weight: 750;
+    letter-spacing: -0.8px;
+    margin-bottom: 10px;
+}
+
+.form-description {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+
+/* FORM FIELDS */
+
+.form-group {
+    margin-bottom: 21px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.form-group input {
+    width: 100%;
+    height: 49px;
+    padding: 0 15px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    background: #fbfbfd;
+    color: var(--text);
+    font-size: 12px;
+    transition: 0.25s ease;
+}
+
+.form-group input::placeholder {
+    color: #a4a7b5;
+}
+
+.form-group input:focus {
+    border-color: var(--primary);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(98,86,232,0.1);
+}
+
+/* SUBMIT BUTTON */
+
+.submit-button {
+    width: 100%;
+    height: 50px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 9px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.25s ease;
+    cursor: pointer;
+}
+
+.submit-button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 7px 18px rgba(98,86,232,0.22);
+}
+
+.submit-button:focus-visible,
+a:focus-visible {
+    outline: 3px solid rgba(98,86,232,0.35);
+    outline-offset: 3px;
+}
+
+/* FLASH MESSAGES */
+
+.flash-message {
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+}
+
+.flash-message.error {
+    color: #b42332;
+    background: #fff0f1;
+    border: 1px solid #ffd2d7;
+}
+
+.flash-message.success {
+    color: #137b55;
+    background: #eafaf2;
+    border: 1px solid #c5efd9;
+}
+
+/* ACCOUNT SWITCH */
+
+.auth-switch {
+    margin-top: 25px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.auth-switch a {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: none;
+    margin-left: 4px;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+.security-note {
+    text-align: center;
+    margin-top: 35px;
+    color: #a2a5b3;
+    font-size: 10px;
+}
+
+/* TABLET RESPONSIVENESS */
+
+@media (max-width: 900px) {
+
+    .auth-brand-panel {
+        padding: 40px 35px;
+    }
+
+    .auth-form-panel {
+        padding: 30px;
+    }
+
+    .brand-message h2 {
+        font-size: 32px;
+    }
+
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 650px) {
+
+    .auth-container {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-brand-panel {
+        display: none;
+    }
+
+    .auth-form-panel {
+        min-height: 100vh;
+        padding: 35px 22px;
+    }
+
+    .mobile-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 55px;
+    }
+
+    .mobile-brand .brand-icon {
+        background: var(--primary);
+        color: white;
+    }
+
+    .mobile-brand h1 {
+        color: var(--text);
+    }
+
+    .auth-form-wrapper > h2 {
+        font-size: 25px;
+    }
+
+}

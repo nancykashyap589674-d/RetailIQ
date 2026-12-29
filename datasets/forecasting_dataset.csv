@@ -1,0 +1,3 @@
+date,units_sold,revenue,total_orders,day_of_week,day,month,year,is_weekend,revenue_lag_1,revenue_lag_7,units_lag_1,units_lag_7,revenue_rolling_7,units_rolling_7
+2026-12-25,2,110000.0,1,4,25,12,2026,0,,,,,,
+2026-12-26,1,55000.0,1,5,26,12,2026,1,110000.0,,2.0,,110000.0,2.0

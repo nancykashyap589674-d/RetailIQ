@@ -1,31 +1,17 @@
 from config import db
 
-# Select the products collection
-products_collection = db["products"]
 
-# Sample product data
-sample_product = {
-    "sku": "TEST-RIQ-001",
-    "name": "Wireless Mouse",
-    "category": "Electronics",
-    "price": 799,
-    "stock": 25
-}
+def test_mongodb_connection():
+    """Check whether MongoDB is connected successfully."""
 
-# Insert or update the sample product
-products_collection.update_one(
-    {"sku": sample_product["sku"]},
-    {"$set": sample_product},
-    upsert=True
-)
+    result = db.command("ping")
 
-print("\nProduct saved successfully!")
+    assert result["ok"] == 1.0
 
-# Retrieve the product
-saved_product = products_collection.find_one(
-    {"sku": "TEST-RIQ-001"},
-    {"_id": 0}
-)
 
-print("\nRetrieved Product:")
-print(saved_product)
+def test_products_collection_exists():
+    """Check whether the products collection is available."""
+
+    collections = db.list_collection_names()
+
+    assert "products" in collections

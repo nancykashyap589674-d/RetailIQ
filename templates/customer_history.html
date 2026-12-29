@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase History | RetailIQ</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            padding: 30px;
+            color: #263247;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #777;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .table-box {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+            margin-top: 18px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .status {
+            color: #16834a;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 22px;
+            color: #6750d8;
+            text-decoration: none;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Customer Purchase History</h1>
+        <p class="subtitle">
+            View this customer's previous orders and spending.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Customer Information</h3>
+        <p>{{ customer["name"] }}</p>
+        <p style="font-size:15px; font-weight:normal; margin-top:10px;">
+            Email: {{ customer["email"] }}
+        </p>
+        <p style="font-size:15px; font-weight:normal; margin-top:6px;">
+            Phone: {{ customer.get("phone", "-") or "-" }}
+        </p>
+    </div>
+
+    <div class="summary">
+
+        <div class="card">
+            <h3>Total Orders</h3>
+            <p>{{ total_orders }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Amount Spent</h3>
+            <p>₹{{ "%.2f"|format(total_spent) }}</p>
+        </div>
+
+    </div>
+
+    <div class="table-box">
+
+        <h2>Order History</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Order Number</th>
+                    <th>Products</th>
+                    <th>Quantity</th>
+                    <th>Total Amount</th>
+                    <th>Order Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for order in orders %}
+
+                <tr>
+                    <td>{{ order.get("order_number", "-") }}</td>
+
+                    <td>
+                        {% for item in order.get("items", []) %}
+                            {{ item["product_name"] }}<br>
+                        {% endfor %}
+                    </td>
+
+                    <td>
+                        {% for item in order.get("items", []) %}
+                            {{ item["quantity"] }}<br>
+                        {% endfor %}
+                    </td>
+
+                    <td>
+                        ₹{{ "%.2f"|format(order.get("total_amount", 0)) }}
+                    </td>
+
+                    <td>
+                        {% if order.get("created_at") %}
+                            {{ order["created_at"].strftime("%d-%m-%Y %I:%M %p") }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td class="status">
+                        {{ order.get("status", "Completed") }}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6" class="empty">
+                        No purchase history available for this customer.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+    <a href="{{ url_for('customers.customer_list') }}" class="back">
+        ← Back to Customers
+    </a>
+
+</div>
+
+</body>
+</html>
