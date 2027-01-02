@@ -605,8 +605,12 @@ a {
     }
 
     .sidebar-bottom {
-        display: none;
-    }
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 15px;
+    padding: 12px;
+}
 
     .main-content {
         padding: 20px 15px;
